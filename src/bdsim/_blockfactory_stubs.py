@@ -548,6 +548,9 @@ class BlockFactoryStubs:
         :param den: Denominator coefficients in descending powers of :math:`s`.
             Does not have to be normalized.
         :type den: array_like
+        :param x0: initial state, in the state coordinates given by ``form`` and ``order``,
+            defaults to zero
+        :type x0: array_like, optional
         :param form: The canonical form of the realization, defaults to 'ccf'.
         :type form: str, optional
         :param order: The state ordering convention
@@ -623,6 +626,9 @@ class BlockFactoryStubs:
         :param den: Denominator coefficients in descending powers of :math:`z`.
             Does not have to be normalized.
         :type den: array_like
+        :param x0: initial state, in the state coordinates given by ``form`` and ``order``,
+            defaults to zero
+        :type x0: array_like, optional
         :param form: The canonical form of the realization, defaults to 'ccf'.
         :type form: str, optional
         :param order: The state ordering convention
@@ -859,8 +865,6 @@ class BlockFactoryStubs:
         **blockargs: Any,
     ) -> Any:
         """
-        :param type: the controller type, defaults to "PID"
-        :type type: str, optional
         :param P: proportional gain, defaults to 0
         :type P: float
         :param D: derivative gain, defaults to 0
@@ -905,8 +909,6 @@ class BlockFactoryStubs:
         :type D: float
         :param I: integral gain, defaults to 0
         :type I: float
-        :param D_pole: filter pole for derivative estimate, defaults to 1 rad/s
-        :type D_pole: float
         :param I_limit: integral limit
         :type I_limit: float or 2-tuple
         :param I_band: band within which integral action is active
@@ -1412,6 +1414,7 @@ class BlockFactoryStubs:
     # bdsim.blocks.sources.Time
     def TIME(self, value: Any | None = None, **blockargs: Any) -> Any:
         """
+        :param value: not used, the output is always the simulation time
         :param blockargs: :meth:`common block options <bdsim.Block.__init__>`
         :type blockargs: dict
         """
