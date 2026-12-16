@@ -1134,6 +1134,18 @@ class Animation(GraphicsBlock):
     :outputs: 0
     :states: 0
 
+    .. list-table::
+        :header-rows: 1
+
+        *   - Port type
+            - Port number
+            - Types
+            - Description
+        *   - Input
+            - 0
+            - any
+            - passed to ``update``
+
     The animation is defined by two user-provided functions:
 
     1. Animation setup function ``init`` with signature::

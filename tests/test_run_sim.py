@@ -928,8 +928,8 @@ class EagerLoadingTest(unittest.TestCase):
         """Blocks should have nin and nout parsed from class definition."""
         integrator = self.sim._blocklibrary.get("INTEGRATOR")
         self.assertIsNotNone(integrator)
-        # INTEGRATOR typically has nin=1, nout=1
-        self.assertEqual(integrator["nin"], 1)
+        # INTEGRATOR has an optional enable input, so nin varies
+        self.assertEqual(integrator["nin"], -1)
         self.assertEqual(integrator["nout"], 1)
 
     def test_block_has_blockclass(self):

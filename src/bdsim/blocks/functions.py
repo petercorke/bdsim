@@ -1270,7 +1270,7 @@ class Interpolate(FunctionBlock):
 
     Interpolate signal.
 
-    :inputs: 1
+    :inputs: 0 or 1
     :outputs: 1
     :states: 0
 
@@ -1284,7 +1284,7 @@ class Interpolate(FunctionBlock):
         *   - Input
             - 0
             - int, float
-            - :math:`x`
+            - :math:`x`, only if not created with ``time=True``
         *   - Output
             - 0
             - float
