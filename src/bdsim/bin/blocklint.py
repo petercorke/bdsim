@@ -634,8 +634,9 @@ class Checker:
                 warn(f"{field} says {said}, but {count} is {declared}")
             elif actual >= 0 and actual not in choices:
                 warn(f"{field} says {said}, but the block has {actual}")
-            elif declared == -1 and len(choices) == 1:
-                warn(f"{field} says {said}, but {count} is -1")
+            elif (declared == -1) != (len(choices) > 1):
+                # -1 is for a count that can differ, and only for that
+                warn(f"{field} says {said}, but {count} is {declared}")
             if numbers != [str(i) for i in range(max(choices))]:
                 warn(
                     f"{field} says {said}, but the port table's {side}s are "

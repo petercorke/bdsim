@@ -21,8 +21,8 @@ It looks for:
   *Port number*, *Types*, *Description*
 * agreement between ``:inputs:`` and ``:outputs:``, the class variables ``nin``
   and ``nout``, and the rows of the port table. A number such as ``2`` means
-  ``nin = 2`` and rows numbered 0 and 1; ``1 or 2`` means ``nin`` is one of them
-  (or -1) with a row for each port; ``N`` means ``nin = -1`` and symbolic row
+  ``nin = 2`` and rows numbered 0 and 1; ``1 or 2`` means ``nin = -1``, with a row
+  for each port that there can be; ``N`` means ``nin = -1`` and symbolic row
   numbers such as ``i``
 * port counts and port names (class variables ``inlabels`` and ``outlabels``)
 * constructor arguments not registered with ``add_param``
