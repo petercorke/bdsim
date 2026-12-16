@@ -1290,6 +1290,12 @@ class BDSim(Runner):
         - ``'g'`` — graphics/window diagnostics (figure creation, tiling, notebook display handles)
 
         .. note::
+            A diagram with no continuous states and no clocks has nothing to
+            integrate: it is evaluated only at t=0 and t=``T``, and ``dt`` is
+            ignored.  With graphics enabled it is also evaluated at each
+            animation frame.
+
+        .. note::
             Simulation stops if the step size falls below ``minstepsize``,
             which typically indicates the solver is struggling with a very
             stiff or discontinuous system.
