@@ -37,6 +37,11 @@ class LinalgBlockTest(unittest.TestCase):
         # axa = a
         nt.assert_array_almost_equal(a @ x @ a - a, np.zeros((2, 2)))
 
+    def test_inverse_output_names(self):
+        block = Inverse()
+        for port, name in enumerate(("inv", "cond")):
+            self.assertEqual(getattr(block, name).port, port)
+
     def test_transpose(self):
         block = Transpose()
         x = np.array([[1, 2], [3, 4]])

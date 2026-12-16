@@ -78,7 +78,7 @@ class Inverse(FunctionBlock):
     nin = 1
     nout = 2
 
-    onames = ("inv", "cond")
+    outlabels = ("inv", "cond")
 
     def __init__(self, pinv: bool = False, **blockargs: Any) -> None:
         """
