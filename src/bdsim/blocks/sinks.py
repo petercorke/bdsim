@@ -158,6 +158,11 @@ class Stop(SinkBlock):
 
     If ``func`` is provided, then it is applied to the block input
     and if it returns True the simulation is stopped.
+
+    .. note::
+        In a diagram with no continuous states and no clocks the condition is
+        only tested at the times the diagram is evaluated, see
+        :meth:`~bdsim.BDSim.run`, so the simulation may not stop early.
     """
 
     nin = 1

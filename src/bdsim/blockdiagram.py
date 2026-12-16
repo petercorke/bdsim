@@ -830,6 +830,9 @@ class BlockDiagram(
             if not isinstance(b, SubsystemBlock):
                 # not a Subsystem block, just add the block to the list
                 b._depth = depth
+                # some blocks use their diagram while running, and only the outer
+                # one is compiled
+                b._bd = self
                 blocks.append(b)
             else:
                 # Subsystem block encountered, recurse to find its constituent blocks and wires
