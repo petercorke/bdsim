@@ -231,6 +231,7 @@ class Time(SourceBlock):
 
     def __init__(self, value: Any | None = None, **blockargs: Any) -> None:
         """
+        :param value: not used, the output is always the simulation time
         :param blockargs: :meth:`common block options <bdsim.Block.__init__>`
         :type blockargs: dict
         """
