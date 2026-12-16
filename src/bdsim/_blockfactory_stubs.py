@@ -227,8 +227,8 @@ class BlockFactoryStubs:
         :type x0: array_like, optional
         :param gain: gain or scaling factor, defaults to 1
         :type gain: float
-        :param kwargs: :meth:`common block options <bdsim.Block.__init__>`
-        :type kwargs: dict
+        :param blockargs: :meth:`common block options <bdsim.Block.__init__>`
+        :type blockargs: dict
         """
         raise NotImplementedError(  # pragma: no cover
             "stub signature -- the real implementation is injected "

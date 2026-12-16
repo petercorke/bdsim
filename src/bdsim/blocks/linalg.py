@@ -126,7 +126,7 @@ class Transpose(FunctionBlock):
     Matrix transpose.
 
     :inputs: 1
-    :outputs: 2
+    :outputs: 1
     :states: 0
 
     .. list-table::
