@@ -473,23 +473,29 @@ class Linter:
             )
             return
 
-        stripped = value.lstrip("=")
         # bdedit looks beside the .bd file, and supplies the .py
         folder = self.path.resolve().parent
-        if Path(stripped).is_absolute():
-            folder = Path(stripped).parent
-        wanted = Path(stripped).with_suffix(".py").name
+        if Path(value).is_absolute():
+            folder = Path(value).parent
+        wanted = Path(value).with_suffix(".py").name
         names = os.listdir(folder) if folder.is_dir() else []
+        matches = [n for n in names if n.lower() == wanted.lower()]
         if wanted in names:
             actual = wanted
-        else:
-            matches = [n for n in names if n.lower() == wanted.lower()]
-            if len(matches) != 1:
-                self.report(
-                    pair[1], "error", "main-script", f"no script '{wanted}' beside it"
-                )
-                return
+        elif len(matches) == 1:
             actual = matches[0]
+            self.report(
+                pair[1],
+                "error",
+                "main-script",
+                f"main script '{value}' differs in case from the file '{actual}'",
+                fix=json.dumps(value.replace(Path(value).stem, Path(actual).stem)),
+            )
+        else:
+            self.report(
+                pair[1], "error", "main-script", f'main script "{value}" not found'
+            )
+            return
 
         if not _calls_bdload(folder / actual):
             self.report(
@@ -497,23 +503,6 @@ class Linter:
                 "warning",
                 "main-script",
                 f"main script '{actual}' never calls bdload()",
-            )
-
-        new = stripped
-        if actual != wanted:
-            new = new.replace(Path(stripped).stem, Path(actual).stem)
-        if new != value:
-            what = []
-            if stripped != value:
-                what.append("has a stray '='")
-            if actual != wanted:
-                what.append(f"differs in case from the file '{actual}'")
-            self.report(
-                pair[1],
-                "error",
-                "main-script",
-                f"main script '{value}' {' and '.join(what)}",
-                fix=json.dumps(new),
             )
 
     def _check_wires(self, blocks: Node, wires: Node) -> None:
@@ -648,9 +637,9 @@ def load(path: Path, library: Library) -> str | None:
             name = dict(block["parameters"]).get("file name")
             if not name:
                 return "the main block names no script"
-            script = path.parent / Path(name.lstrip("=")).with_suffix(".py")
+            script = path.parent / Path(name).with_suffix(".py")
             if not script.is_file():
-                return f"no script '{script.name}' beside it"
+                return f'main script "{name}" not found'
             if not _calls_bdload(script):
                 return f"{script.name} never calls bdload, so it was not run"
 
@@ -687,6 +676,10 @@ def load(path: Path, library: Library) -> str | None:
 
 
 # ---------------------------------------------------------------------- #
+
+
+def _count(number: int, word: str) -> str:
+    return f"{number} {word}{'' if number == 1 else 's'}"
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -742,6 +735,7 @@ def main(argv: list[str] | None = None) -> int:
     library = Library()
     status = 0
     errors = warnings_ = fixed = 0
+    fixable = {"error": 0, "warning": 0}
 
     for name in args.files:
         path = Path(name)
@@ -774,6 +768,7 @@ def main(argv: list[str] | None = None) -> int:
         for problem, line in zip(
             sorted(linter.problems, key=lambda p: p.offset), linter.lines()
         ):
+            fixable[problem.severity] += problem.fixable
             if problem.severity == "error":
                 errors += 1
             else:
@@ -791,8 +786,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.quiet:
         done = f", {fixed} fixed" if args.fix else ""
         print(
-            f"bdlint: {len(args.files)} file(s), {errors} error(s), "
-            f"{warnings_} warning(s){done}"
+            f"{_count(errors, 'error')} ({fixable['error']} fixable), "
+            f"{_count(warnings_, 'warning')} ({fixable['warning']} fixable){done}"
         )
     return status or (1 if errors else 0)
 

@@ -164,11 +164,20 @@ class LintTest(unittest.TestCase):
     def test_main_script(self):
         (self.folder / "Model-main.py").write_text("bdload(bd, 'model.bd')\n")
         d = chain()
-        main = d.block("MAIN", "main", 0, 0, **{"file name": "=model-main.py"})
-        self.assertFixes(d, "main-script")
-        for name in (None, "absent.py"):
+        main = d.block("MAIN", "main", 0, 0, **{"file name": "model-main.py"})
+        self.assertFixes(d, "main-script")  # wrong case
+        for name in (None, "absent.py", "=Model-main.py"):
             main["parameters"] = [["file name", name]]
-            self.assertEqual(self.codes(self.lint(d)), ["main-script"])
+            linter = self.lint(d)
+            self.assertEqual(self.codes(linter), ["main-script"])
+            self.assertEqual(linter.fixed(), linter.text)
+        self.assertIn('main script "=Model-main.py" not found', linter.lines()[0])
+
+    def test_summary(self):
+        path = self.folder / "model.bd"
+        path.write_text(chain(k=2).text())
+        _, out = self.run_main(str(path))
+        self.assertIn("1 error (1 fixable), 0 warnings (0 fixable)", out)
 
     def run_main(self, *args):
         with redirect_stdout(StringIO()) as out:
