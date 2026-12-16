@@ -27,5 +27,17 @@ stand-ins for arguments that have no default, such as a clock, a robot or a
 camera.  A block that cannot be created or run is listed as *not tested*, with
 the reason.  **This runs the block's code.**
 
+Where a finding is deliberate, say so with a comment on the line it is reported
+at, naming the code shown in brackets after the message::
+
+    def __init__(
+        self,
+        shape: str = "car",  # blocklint: ignore[parameter]
+        **blockargs,
+    ):
+
+A ``parameter`` finding is reported at the argument, others at the ``class`` or
+``def`` line.  Several codes are separated by commas.
+
 The exit status is 0 if there are no errors, 1 if there are, and 2 if a name
 matched nothing.  Run ``blocklint --help`` for all the options.

@@ -16,9 +16,11 @@ import difflib
 import importlib
 import inspect
 import io
+import linecache
 import os
 import re
 import sys
+import textwrap
 import warnings
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -96,6 +98,38 @@ def _location(obj: Any) -> tuple[str, int]:
     except (OSError, TypeError):
         return "?", 1
     return _show(path), line
+
+
+# a comment that says a finding on its line is deliberate
+_PRAGMA = re.compile(r"#\s*blocklint:\s*ignore\[([\w\s,-]+)\]")
+
+
+def _ignored(path: str, first: int, last: int, code: str) -> bool:
+    for line in range(first, last + 1):
+        match = _PRAGMA.search(linecache.getline(path, line))
+        if match and code in [c.strip() for c in match.group(1).split(",")]:
+            return True
+    return False
+
+
+def _argument_lines(function: Any, argument: str) -> tuple[str, int, int]:
+    """The file, and the first and last lines, of an argument's declaration."""
+    path, start = _location(function)
+    try:
+        source = inspect.getsource(inspect.unwrap(function))
+        node = ast.parse(textwrap.dedent(source)).body[0]
+    except (OSError, TypeError, SyntaxError):
+        return path, start, start
+    spec = node.args  # type: ignore[attr-defined]
+    positional = [*spec.posonlyargs, *spec.args]
+    defaults = [None] * (len(positional) - len(spec.defaults)) + spec.defaults
+    for arg, default in zip(
+        [*positional, *spec.kwonlyargs], [*defaults, *spec.kw_defaults]
+    ):
+        if arg.arg == argument:
+            end = (default or arg).end_lineno or arg.lineno
+            return path, start + arg.lineno - 1, start + end - 1
+    return path, start, start
 
 
 # ------------------------------------------------------------------ stand-ins
@@ -367,8 +401,9 @@ class Checker:
         self.problems: dict[Problem, None] = {}  # ordered, without repeats
 
     def report(self, where: Any, severity: str, code: str, message: str) -> None:
-        path, line = where if isinstance(where, tuple) else _location(where)
-        self.problems[Problem(path, line, severity, code, message)] = None
+        path, line, *last = where if isinstance(where, tuple) else _location(where)
+        if not _ignored(path, line, last[0] if last else line, code):
+            self.problems[Problem(path, line, severity, code, message)] = None
 
     def check(self, name: str) -> None:
         """Run every check on one block type."""
@@ -600,9 +635,12 @@ class Checker:
                     )
 
     def _parameters(self, name: str, cls: type, mro: list[type], block: Any) -> None:
+        init = next(
+            (k.__dict__["__init__"] for k in mro if "__init__" in k.__dict__), None
+        )
         for arg in sorted(_arguments(mro) - set(block._parameters)):
             self.report(
-                cls,
+                _argument_lines(init, arg),
                 "error",
                 "parameter",
                 f"{name}: argument {arg} is not registered with add_param",

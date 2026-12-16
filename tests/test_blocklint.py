@@ -96,6 +96,22 @@ class Pair(FunctionBlock):
         return [u[0]]
 
 
+class Meant(FunctionBlock):  # blocklint: ignore[docstring, icon]
+    nin = 1
+    nout = 1
+
+    def __init__(
+        self,
+        shape: str = "car",  # blocklint: ignore[parameter]
+        other: int = 1,  # blocklint: ignore[docstring]
+        **blockargs,
+    ):
+        super().__init__(**blockargs)
+
+    def output(self, t, u, x):
+        return [u[0]]
+
+
 if True:
 
     class Hidden(FunctionBlock):
@@ -170,6 +186,13 @@ class BlockLintTest(unittest.TestCase):
         self.assertSays("Untidy: class variable onames is ignored, use outlabels")
         self.assertSays("UNTIDY: argument k is not registered with add_param")
 
+    def test_a_pragma_ignores_only_what_it_names(self):
+        _, out, _ = self.run_lint("MEANT")
+        self.assertNotIn("argument shape is not registered", out)
+        self.assertNotIn("[icon]", out)
+        # the wrong code on its line does not ignore it
+        self.assertIn("argument other is not registered", out)
+
     def test_run(self):
         self.assertSays("UNTIDY: output returns 1 values for 2 outputs")
         self.assertSays("NEEDY not tested: no stand-in for argument widget")
@@ -191,7 +214,7 @@ class BlockLintTest(unittest.TestCase):
 
     def test_select_by_module(self):
         _, out, _ = self.run_lint("things")
-        self.assertIn("5 blocks checked", out)
+        self.assertIn("6 blocks checked", out)
         self.assertNotIn("broken", out)
 
     def test_an_unknown_name(self):
