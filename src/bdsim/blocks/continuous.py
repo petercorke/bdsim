@@ -861,6 +861,9 @@ class LTI_SISO(_TFParams, LTI_SS):
         :param den: Denominator coefficients in descending powers of :math:`s`.
             Does not have to be normalized.
         :type den: array_like
+        :param x0: initial state, in the state coordinates given by ``form`` and ``order``,
+            defaults to zero
+        :type x0: array_like, optional
         :param form: The canonical form of the realization, defaults to 'ccf'.
         :type form: str, optional
         :param order: The state ordering convention
@@ -1416,8 +1419,6 @@ class PID(SubsystemBlock):
         **blockargs: Any,
     ) -> None:
         r"""
-        :param type: the controller type, defaults to "PID"
-        :type type: str, optional
         :param P: proportional gain, defaults to 0
         :type P: float
         :param D: derivative gain, defaults to 0
