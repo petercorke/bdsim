@@ -20,9 +20,27 @@ class Tidy(FunctionBlock):
     """
     :blockname:`TIDY`
 
-    :inputs: 1
+    :inputs: 1 [float]
     :outputs: 1
     :states: 0
+
+    .. list-table::
+        :header-rows: 1
+
+        *   - Port type
+            - Port number
+            - Types
+            - Description
+        *   - Input
+            - 0, ``u``
+            - float
+            - a list in a cell:
+
+              - is not another cell
+        *   - Output
+            - 0
+            - float
+            - gain times the input
     """
 
     nin = 1
@@ -46,6 +64,24 @@ class Untidy(FunctionBlock):
 
     :inputs: 2
     :outputs: 1
+
+    .. list-table::
+
+        * - Port type
+          - Port number
+          - Types
+          - Description
+        * - Input
+          - 0
+          - float
+          - x
+        * - Input
+          - 1
+          - float
+          - y
+        * - Output
+          - 0
+          - float
     """
 
     nin = 1
@@ -179,8 +215,14 @@ class BlockLintTest(unittest.TestCase):
         self.assertSays("UNTIDY: argument k has no :param:")
         self.assertSays("UNTIDY: :param gain: is not an argument of the block")
         self.assertSays("UNTIDY: the class docstring has no :states:")
-        self.assertSays("UNTIDY: :inputs: says 2, the block has 1")
+        self.assertSays("UNTIDY: :blockname: says WRONG")
         self.assertSays("NEEDY: the class has no docstring")
+
+    def test_port_table(self):
+        self.assertSays("UNTIDY: :inputs: says 2, but nin is 1")
+        self.assertSays("UNTIDY: port table row 3 has 3 columns, not 4")
+        self.assertSays("UNTIDY: :outputs: says 1, but nout is 2")
+        self.assertSays("PAIR: the class docstring has no :blockname:")
 
     def test_ports_and_parameters(self):
         self.assertSays("Untidy: class variable onames is ignored, use outlabels")

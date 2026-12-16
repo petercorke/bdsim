@@ -392,6 +392,32 @@ def _fields(doc: str) -> dict[str, list[tuple[str, str]]]:
     return found
 
 
+_PORT_HEADER = ["port type", "port number", "types", "description"]
+
+
+def _list_tables(doc: str) -> list[list[list[str]]]:
+    """The ``list-table`` directives of a docstring, as rows of cells."""
+    tables: list[list[list[str]]] = []
+    lines = doc.expandtabs().splitlines()
+    for start, line in enumerate(lines):
+        if line.strip() != ".. list-table::":
+            continue
+        indent = len(line) - len(line.lstrip())
+        rows: list[list[str]] = []
+        column = None  # of the dash that starts each cell
+        for body in lines[start + 1 :]:
+            if body.strip() and len(body) - len(body.lstrip()) <= indent:
+                break
+            row = re.match(r"(\s*\*\s+)-(?:\s+|$)(.*)", body)
+            if row:
+                column = len(row[1])
+                rows.append([row[2].strip()])
+            elif rows and re.match(rf" {{{column}}}-(?:\s|$)", body):
+                rows[-1].append(body.strip()[1:].strip())
+        tables.append(rows)
+    return tables
+
+
 class Checker:
     """Check the blocks of a library."""
 
@@ -509,6 +535,8 @@ class Checker:
 
         doc = inspect.cleandoc(doc or "")
         fields = _fields(doc)
+        if doc:
+            self._port_table(name, cls, mro, block, doc)
 
         if owner and init:
             documented = {
@@ -534,31 +562,85 @@ class Checker:
         elif blockname[0] != name:
             warn(cls, f":blockname: says {blockname[0]}")
 
-        for field, attribute in (
-            ("inputs", "nin"),
-            ("outputs", "nout"),
-            ("states", None),
-        ):
+        for field in ("inputs", "outputs", "states"):
             if field not in fields:
                 warn(cls, f"the class docstring has no :{field}:")
-                continue
-            said = fields[field][0][1]
-            if not re.fullmatch(r"\d+", said):
-                continue  # N, "1 or 2" and so on
-            if attribute is None and cls.__mro__[1].__name__ == "SubsystemBlock":
-                continue  # its states are those of the blocks inside it
-            if block is not None:
-                actual = (
-                    getattr(block, attribute)
-                    if attribute
-                    else block.nstates + block.ndstates
-                )
-            elif attribute:
-                actual = getattr(cls, attribute, -1)
+
+        # its states are those of the blocks inside a subsystem
+        if "states" in fields and cls.__mro__[1].__name__ != "SubsystemBlock":
+            said = fields["states"][0][1]
+            if said.isdigit() and block is not None:
+                actual = block.nstates + block.ndstates
+                if int(said) != actual:
+                    warn(cls, f":states: says {said}, the block has {actual}")
+
+    def _port_table(
+        self, name: str, cls: type, mro: list[type], block: Any, doc: str
+    ) -> None:
+        def warn(message: str) -> None:
+            self.report(cls, "warning", "docstring", f"{name}: {message}")
+
+        rows = next(
+            (
+                table
+                for table in _list_tables(doc)
+                if table and [c.lower() for c in table[0]] == _PORT_HEADER
+            ),
+            None,
+        )
+        if rows is None:
+            warn(
+                "the class docstring has no port table, a list-table headed "
+                "Port type, Port number, Types, Description"
+            )
+            return
+
+        ports: dict[str, list[str]] = {"input": [], "output": []}
+        for i, row in enumerate(rows[1:], 1):
+            if len(row) != len(_PORT_HEADER):
+                warn(f"port table row {i} has {len(row)} columns, not 4")
+            elif row[0].lower() not in ports:
+                warn(f"port table row {i} is neither Input nor Output")
             else:
+                # the number may be followed by the port's name, "0, ``X``"
+                ports[row[0].lower()].append(row[1].split(",")[0].strip())
+
+        fields = _fields(doc)
+        for side, count in (("input", "nin"), ("output", "nout")):
+            declared = next(
+                (k.__dict__[count] for k in mro if count in k.__dict__), None
+            )
+            field = f":{side}s:"
+            said = fields[f"{side}s"][0][1] if f"{side}s" in fields else None
+            if said is None or not isinstance(declared, int):
+                continue  # reported elsewhere
+            numbers = ports[side]
+            said = re.sub(r"\s*\[.*\]$", "", said)  # "1 [ndarray(N)]"
+            # "1", "1 or 2"; anything else, such as N, says the number varies
+            choices = (
+                [int(n) for n in re.split(r"\s+or\s+", said)]
+                if re.fullmatch(r"\d+(\s+or\s+\d+)*", said)
+                else []
+            )
+            if not choices:
+                if declared != -1:
+                    warn(f"{field} says {said}, but {count} is {declared} and not -1")
+                if numbers and all(n.isdigit() for n in numbers):
+                    warn(f"{field} says {said}, but the port table's {side}s are fixed")
                 continue
-            if actual >= 0 and int(said) != actual:
-                warn(cls, f":{field}: says {said}, the block has {actual}")
+
+            actual = getattr(block, count) if block is not None else declared
+            if declared not in (-1, *choices):
+                warn(f"{field} says {said}, but {count} is {declared}")
+            elif actual >= 0 and actual not in choices:
+                warn(f"{field} says {said}, but the block has {actual}")
+            elif declared == -1 and len(choices) == 1:
+                warn(f"{field} says {said}, but {count} is -1")
+            if numbers != [str(i) for i in range(max(choices))]:
+                warn(
+                    f"{field} says {said}, but the port table's {side}s are "
+                    f"{', '.join(numbers) or 'missing'}"
+                )
 
     def _ports(self, cls: type, mro: list[type], block: Any) -> None:
         for klass in mro:
