@@ -93,7 +93,7 @@ class Integrator(CrossingMixin, ContinuousBlock):
     :seealso: :class:`Deriv`
     """
 
-    nin = 1
+    nin = -1
     nout = 1
 
     def __init__(

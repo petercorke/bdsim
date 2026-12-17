@@ -268,6 +268,18 @@ class Event(SinkBlock):
     :outputs: 0
     :states: 0
 
+    .. list-table::
+        :header-rows: 1
+
+        *   - Port type
+            - Port number
+            - Types
+            - Description
+        *   - Input
+            - 0
+            - float
+            - event function value
+
     The input signal is used as an event function value.  A zero crossing
     triggers an event in ``solve_ivp``.
 
@@ -501,7 +513,7 @@ class Watch(SinkBlock):
     :seealso: :meth:`~bdsim.BDSim.run`
     """
 
-    nin = 1
+    nin = -1
     nout = 0
 
     def __init__(self, nin: int = 1, **blockargs: Any) -> None:

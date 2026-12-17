@@ -290,11 +290,11 @@ class Index(FunctionBlock):
             - Types
             - Description
         *   - Input
-            - i
+            - 0
             - iterable
             - :math:`x`
         *   - Output
-            - j
+            - 0
             - iterable
             - :math:`x_i`
 
