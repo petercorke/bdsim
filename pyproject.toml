@@ -75,6 +75,8 @@ all = ["PySide6", "Pillow", "ipywidgets", "ipympl", "control>=0.10"]
 [project.scripts]
 
 bdsim = "bdsim.__main__:main"
+bdlint = "bdsim.bin.bdlint:main"
+blocklint = "bdsim.bin.blocklint:main"
 bdrun = "bdsim.bin.bdrun:bdrun"
 bdtex2icon = "bdedit.tex2icon:main"
 bdedit-app = "bdedit.make_app:make_app"

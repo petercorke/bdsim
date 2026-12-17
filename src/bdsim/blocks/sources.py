@@ -324,7 +324,12 @@ class State(_StateReader, SourceBlock):
     nout = 1
 
     def __init__(
-        self, blocks: Block | str | list[Block | str] | None = None, **blockargs: Any
+        self,
+        blocks: Block
+        | str
+        | list[Block | str]
+        | None = None,  # blocklint: ignore[parameter]
+        **blockargs: Any,
     ) -> None:
         """
         :param blocks: blocks, or their names, whose state to output, in this
@@ -423,7 +428,10 @@ class State_S(_StateReader, SourceBlock):
     def __init__(
         self,
         clock: Clock,
-        blocks: Block | str | list[Block | str] | None = None,
+        blocks: Block  # blocklint: ignore[parameter]
+        | str
+        | list[Block | str]
+        | None = None,
         **blockargs: Any,
     ) -> None:
         """
