@@ -66,7 +66,7 @@ pip install bdsim
 To include the graphical editor (bdedit) and its dependencies:
 
 ```bash
-pip install bdsim[editor]
+pip install "bdsim[bdedit]"
 ```
 
 Install locally with help from the [detailed installation guide](https://petercorke.github.io/bdsim/installation.html).

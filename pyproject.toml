@@ -81,7 +81,6 @@ bdrun = "bdsim.bin.bdrun:bdrun"
 bdtex2icon = "bdedit.tex2icon:main"
 bdedit-app = "bdedit.make_app:make_app"
 bdedit-associate-windows = "bdedit.associate_bd_windows:main"
-bdweb = "bdweb.backend.__main__:main"
 
 [project.gui-scripts]
 
