@@ -64,7 +64,7 @@ jobs:
 
       - name: Upload artifacts to rolling release (push to main)
         if: github.event_name == 'push'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: latest-main
           name: "Latest build from main"
@@ -83,7 +83,7 @@ jobs:
       # by hand.
       - name: Upload artifacts to release
         if: github.event_name == 'release' || inputs.tag != ''
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ inputs.tag || github.event.release.tag_name }}
           files: |
