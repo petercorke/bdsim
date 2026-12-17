@@ -3,6 +3,20 @@
 ## [1.6.0](https://github.com/petercorke/bdsim/compare/v1.5.0...v1.6.0) (2026-12-17)
 
 
+### Highlights
+
+* New `bdlint` command: checks `.bd` block diagram files, and fixes the problems that have only one right answer (`--fix`)
+* New `blocklint` command: checks block classes, including your own, for their methods, docstrings, ports, parameters and icon, and tries running each for one step
+* Fixed: `CLIP`, `STOP` and a limited `INTEGRATOR` inside a subsystem failed during a run
+* Every block now documents its ports, and `INVERSE` has named outputs, `inv` and `cond`
+* The JupyterLite notebook pages explain more clearly where your files are kept
+
+### Behaviour change
+
+* The browser (JupyterLite) notebooks now need a browser with WebAssembly JSPI: Safari 27 or later, Firefox 153 or later, or a current Chrome or Edge. Other browsers show a warning. The installed package is not affected
+* `INTEGRATOR` and `WATCH` now declare their number of inputs as -1 (variable), which matters only to code that reads a block class's `nin`
+* The `bdweb` command is no longer installed: it never worked, and returns when `bdweb` ships
+
 ### Features
 
 * add bdlint, to check and fix .bd files ([#281](https://github.com/petercorke/bdsim/issues/281)) ([12b714c](https://github.com/petercorke/bdsim/commit/12b714c79bef426607b94167c27e1d5fd3d6f93a))
