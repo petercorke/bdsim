@@ -1,13 +1,13 @@
 # Icon files
 
-Icons are 250x250 greyscale PNG images with black paint and a transparent background. Icons are
-black "ink" with a transparent background. They're read by `bdedit` and `bdweb` at runtime, and
+Icons are 250x250 greyscale PNG images, black "ink" on a transparent background. They're read by `bdedit` and `bdweb` at runtime, and
 by the Sphinx docs build (`:blockname:` role, see `docs/source/exts/blockname.py`), all from this
 one folder.
 
 Icon names are all lower-case versions of the CamelCase class name, eg. the class `Gain` has the icon file named `gain.png`.
 
-Every block in `bdsim.blocks.*` must have one: `tests/test_icons.py` checks that the file exists and is 250x250.
+Every new block needs an icon. The test `tests/test_icons.py` fails if a block in bdsim has no icon
+file, or if an icon is not 250x250 pixels.
 
 ![gain.png](https://github.com/petercorke/bdsim/raw/main/src/bdsim/blocks/Icons/gain.png)
 
@@ -55,4 +55,5 @@ and `gs`**
 
 # Drawing icons by hand
 
-See [details here](https://github.com/petercorke/bdsim/blob/main/src/bdedit/docstring.md).
+Use any image editor. Make a 250x250 PNG, black on a transparent background, and save it in this
+folder under the block's class name in lower case.
