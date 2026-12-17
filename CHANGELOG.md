@@ -1,5 +1,52 @@
 # Changelog
 
+## [1.6.0](https://github.com/petercorke/bdsim/compare/v1.5.0...v1.6.0) (2026-12-17)
+
+
+### Highlights
+
+* New `bdlint` command: checks `.bd` block diagram files, and fixes the problems that have only one right answer (`--fix`)
+* New `blocklint` command: checks block classes, including your own, for their methods, docstrings, ports, parameters and icon, and tries running each for one step
+* Fixed: `CLIP`, `STOP` and a limited `INTEGRATOR` inside a subsystem failed during a run
+* Every block now documents its ports, and `INVERSE` has named outputs, `inv` and `cond`
+* The JupyterLite notebook pages explain more clearly where your files are kept
+
+### Behaviour change
+
+* The browser (JupyterLite) notebooks now need a browser with WebAssembly JSPI: Safari 27 or later, Firefox 153 or later, or a current Chrome or Edge. Other browsers show a warning. The installed package is not affected
+* `INTEGRATOR` and `WATCH` now declare their number of inputs as -1 (variable), which matters only to code that reads a block class's `nin`
+* The `bdweb` command is no longer installed: it never worked, and returns when `bdweb` ships
+
+### Features
+
+* add bdlint, to check and fix .bd files ([#281](https://github.com/petercorke/bdsim/issues/281)) ([12b714c](https://github.com/petercorke/bdsim/commit/12b714c79bef426607b94167c27e1d5fd3d6f93a))
+* add blocklint, to check the blocks in the block library ([#286](https://github.com/petercorke/bdsim/issues/286)) ([1b4e824](https://github.com/petercorke/bdsim/commit/1b4e824a2ea2ee9c74af7911e41b6c30714477f7))
+
+
+### Bug Fixes
+
+* a figure with no window manager no longer raises when graphics blocks set the window title ([#266](https://github.com/petercorke/bdsim/issues/266)) ([e8ddf2b](https://github.com/petercorke/bdsim/commit/e8ddf2bae44b73739258335ff0be8f6552af851b)), refs [#114](https://github.com/petercorke/bdsim/issues/114)
+* blocks inside a subsystem use the compiled diagram ([#279](https://github.com/petercorke/bdsim/issues/279)) ([09cc7d9](https://github.com/petercorke/bdsim/commit/09cc7d9a2a67ca793a114aef71a34b18d608479d))
+* **blocks:** declare a variable port count as -1 and document every block's ports ([#284](https://github.com/petercorke/bdsim/issues/284)) ([b4a7187](https://github.com/petercorke/bdsim/commit/b4a7187f4f8cdf06c68225eaf2fe0bd649313035))
+* give the outputs of INVERSE their names, inv and cond ([#282](https://github.com/petercorke/bdsim/issues/282)) ([8c9abfb](https://github.com/petercorke/bdsim/commit/8c9abfb9c6b75ecb987590e45808b4db01870c84))
+* name the bdedit extra correctly and drop the bdweb command until it ships ([#287](https://github.com/petercorke/bdsim/issues/287)) ([2168aff](https://github.com/petercorke/bdsim/commit/2168aff102020f1bfaca30ea0468b9bdfc595e57))
+
+
+### Documentation
+
+* a diagram with no states or clocks is evaluated only at the ends of the run ([#280](https://github.com/petercorke/bdsim/issues/280)) ([4443de6](https://github.com/petercorke/bdsim/commit/4443de628c268016bcdb9d6b3fe97b943cf59f70))
+* **agents:** ask contributors to allow edits from maintainers ([#277](https://github.com/petercorke/bdsim/issues/277)) ([6200280](https://github.com/petercorke/bdsim/commit/6200280f1046083519f837ba0be83562fafec6b8))
+* correct the TRANSPOSE output count and a DERIV_S parameter name ([#283](https://github.com/petercorke/bdsim/issues/283)) ([38d7456](https://github.com/petercorke/bdsim/commit/38d7456a12cd6f6bcc4ded2ede393051bd36e4aa))
+* explain on the notebooks index how browser files work ([#272](https://github.com/petercorke/bdsim/issues/272)) ([3803874](https://github.com/petercorke/bdsim/commit/38038743c4c7204b147b774eb1d45b44d371a035))
+* let JupyterLite use the current Pyodide kernel, and warn when the browser has no JSPI ([#259](https://github.com/petercorke/bdsim/issues/259)) ([09cb88d](https://github.com/petercorke/bdsim/commit/09cb88d096cff8a7e8a1c3912c6b17344706c712))
+* link the community wiki from the README ([#261](https://github.com/petercorke/bdsim/issues/261)) ([4c5e904](https://github.com/petercorke/bdsim/commit/4c5e904bfac203af2521c33d155d38d2cef1753c))
+* link the community wiki from the README, and end the file with a newline ([4c5e904](https://github.com/petercorke/bdsim/commit/4c5e904bfac203af2521c33d155d38d2cef1753c))
+* say in CONTRIBUTING that bdweb pull requests target feat/bdweb ([#264](https://github.com/petercorke/bdsim/issues/264)) ([f7058b3](https://github.com/petercorke/bdsim/commit/f7058b304cbdadc2ff18703254bc5dd14d41df82))
+* say plainly where the browser notebooks' files are kept ([#288](https://github.com/petercorke/bdsim/issues/288)) ([1298a42](https://github.com/petercorke/bdsim/commit/1298a42f8f379400b7dfea8d8a9e7559502567c3))
+* tell the reader to wait while the notebook bootstrap cell installs ([#270](https://github.com/petercorke/bdsim/issues/270)) ([265ecff](https://github.com/petercorke/bdsim/commit/265ecff95febfa41bfbfc3aa0a062624c50127c7))
+* the parameters PID, PID_S, LTI_SISO, LTI_SISO_S and TIME document are the ones they take ([#278](https://github.com/petercorke/bdsim/issues/278)) ([4a8d94f](https://github.com/petercorke/bdsim/commit/4a8d94f2ab565ac23c1a673db6ed05ddb07d6cd2))
+* tidy the icons README and say how to draw an icon by hand ([#290](https://github.com/petercorke/bdsim/issues/290)) ([c640609](https://github.com/petercorke/bdsim/commit/c640609ad14838ca9f30072e1a254bfd12376a7b))
+
 ## [1.5.0](https://github.com/petercorke/bdsim/compare/v1.4.1...v1.5.0) (2026-11-15)
 
 
