@@ -20,7 +20,7 @@ Key features include:
 # Installation
 
 ```
-pip install bdsim[edit]
+pip install "bdsim[bdedit]"
 ```
 
 ## macOS — named app bundle
