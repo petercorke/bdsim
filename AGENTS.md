@@ -33,7 +33,8 @@ Part of the RVC ecosystem. **Read [rvc-ecosystem/AGENTS.md](https://github.com/p
   (`bdweb`) is on `origin/feat/bdweb` (one commit, SvelteKit + FastAPI) but is **incomplete**:
   `frontend/src/lib/` and `package.json` were never committed, because `.gitignore`'s
   `lib/` rule swallowed the former, so the frontend cannot build. `pyproject.toml` already
-  scaffolds it (optional-dependency group, console script, Hatch wheel target `src/bdweb`),
+  scaffolds it (optional-dependency group, Hatch wheel target `src/bdweb`; add the `bdweb` console script
+  back when the source lands),
   but the source is not on `main`. Tracked in
   [#118](https://github.com/petercorke/bdsim/issues/118).
 - **Block factory methods are typing-only stubs.** `bd.GAIN(...)` etc. are bound per instance
