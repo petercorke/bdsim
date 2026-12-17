@@ -52,5 +52,6 @@ hood" design notes, see the `bdsim wiki <https://github.com/petercorke/bdsim/wik
    installation
    jupyter-notebooks
    bdlint
+   blocklint
    bdsim.blocks
    internals
